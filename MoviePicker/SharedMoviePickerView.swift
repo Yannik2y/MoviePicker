@@ -21,38 +21,28 @@ struct SharedMoviePickerView<ViewModel: MoviePickerViewModelProtocol>: View {
     
     var body: some View {
         GeometryReader { geo in
-            let metrics = AdaptiveLayoutMetrics(
+            let shellMetrics = AdaptiveLayoutMetrics(
                 horizontalSizeClass: horizontalSizeClass,
                 verticalSizeClass: verticalSizeClass,
                 size: geo.size
             )
             
             ZStack {
-                VStack(spacing: metrics.chromeSpacing) {
-                    chrome(metrics: metrics)
-                        .padding(.top, metrics.pickerTopPadding)
+                VStack(spacing: shellMetrics.chromeSpacing) {
+                    chrome(metrics: shellMetrics)
+                        .padding(.top, shellMetrics.pickerTopPadding)
                     
-                    Spacer(minLength: 8)
-                    
-                    if viewModel.filteredMovies.isEmpty && !viewModel.triggerScrolling {
-                        emptyState
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else {
-                        MovieScrollingView(
-                            movies: viewModel.allMovies,
-                            randomMovie: $viewModel.randomMovie,
-                            triggerScrolling: $viewModel.triggerScrolling,
-                            targetMovie: $viewModel.targetMovie,
-                            metrics: metrics,
-                            reduceMotion: reduceMotion
-                        )
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    // Poster occupies only the remaining slot above the tab bar / insets.
+                    GeometryReader { slot in
+                        let cardMetrics = shellMetrics.fittingPosterSlot(slot.size)
+                        posterRegion(metrics: cardMetrics)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     }
-                    
-                    Spacer(minLength: 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: metrics.contentMaxWidth)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: shellMetrics.contentMaxWidth)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.bottom, 4)
                 
                 if let errorMessage = viewModel.errorMessage {
                     errorBanner(errorMessage)
@@ -75,6 +65,23 @@ struct SharedMoviePickerView<ViewModel: MoviePickerViewModelProtocol>: View {
             if !Config.hasValidAPIKey {
                 showMissingKeyHint = true
             }
+        }
+    }
+    
+    @ViewBuilder
+    private func posterRegion(metrics: AdaptiveLayoutMetrics) -> some View {
+        if viewModel.filteredMovies.isEmpty && !viewModel.triggerScrolling {
+            emptyState
+                .frame(width: metrics.posterWidth, height: metrics.posterHeight)
+        } else {
+            MovieScrollingView(
+                movies: viewModel.allMovies,
+                randomMovie: $viewModel.randomMovie,
+                triggerScrolling: $viewModel.triggerScrolling,
+                targetMovie: $viewModel.targetMovie,
+                metrics: metrics,
+                reduceMotion: reduceMotion
+            )
         }
     }
     
@@ -128,6 +135,8 @@ struct SharedMoviePickerView<ViewModel: MoviePickerViewModelProtocol>: View {
                 .multilineTextAlignment(.center)
         }
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Layout.posterCornerRadius, style: .continuous))
         .transition(.scale.combined(with: .opacity))
     }
     
@@ -159,7 +168,7 @@ struct SharedMoviePickerView<ViewModel: MoviePickerViewModelProtocol>: View {
                     .stroke(AppColors.errorBackground.opacity(0.8), lineWidth: 1)
             )
             .padding(.horizontal, Layout.errorMessageHorizontalPadding)
-            .padding(.bottom, Layout.errorMessageBottomPadding)
+            .padding(.bottom, 12)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .accessibilityAddTraits(.isStaticText)
             .onTapGesture {

@@ -199,23 +199,21 @@ struct MoviePickerApp: View {
                 .overlay(Theme.appScrim)
                 .ignoresSafeArea()
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            HStack {
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(L10n.TMDB.poweredBy)
-                        .font(.caption2)
-                        .foregroundColor(Theme.inkTertiary)
-                    Image("tmdb_logo")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(height: 10)
-                }
-                .padding(.trailing, 12)
-                .padding(.bottom, 4)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(L10n.TMDB.poweredBy) TMDB")
+        // Attribution overlays the safe area without expanding layout / fighting the tab bar.
+        .overlay(alignment: .bottomTrailing) {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(L10n.TMDB.poweredBy)
+                    .font(.caption2)
+                    .foregroundColor(Theme.inkTertiary)
+                Image("tmdb_logo")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(height: 10)
             }
+            .padding(.trailing, 12)
+            .padding(.bottom, 2)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(L10n.TMDB.poweredBy) TMDB")
             .allowsHitTesting(false)
         }
     }
