@@ -13,10 +13,10 @@ struct MovieView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            TMDBPosterImage(movie: movie, contentMode: .fill)
+            TMDBPosterImage(movie: movie, contentMode: .fit)
                 .frame(maxWidth: .infinity)
                 .frame(height: imageHeight)
-                .clipped()
+                .frame(maxWidth: .infinity, maxHeight: imageHeight, alignment: .center)
             
             metaBand
                 .frame(maxWidth: .infinity)
