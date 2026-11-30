@@ -52,9 +52,10 @@ struct MovieScrollingView: View {
                 MovieView(movie: movie, imageHeight: metrics.posterImageHeight)
             }
         }
-        .frame(width: metrics.posterWidth, height: metrics.posterHeight)
+        .frame(width: metrics.posterWidth, height: metrics.posterHeight, alignment: .top)
         .background(AppColors.posterBackground)
         .clipShape(RoundedRectangle(cornerRadius: Layout.posterCornerRadius, style: .continuous))
+        // Corner clip only — image itself uses .fit at true 2:3 so the full poster stays visible.
     }
     
     private var idlePrompt: some View {

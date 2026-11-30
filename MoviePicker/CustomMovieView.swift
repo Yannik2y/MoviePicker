@@ -33,9 +33,9 @@ private struct CustomMovieBody: View {
                 if let posterImage = storage.posterImage {
                     Image(uiImage: posterImage)
                         .resizable()
-                        .aspectRatio(contentMode: .fill)
+                        .aspectRatio(contentMode: .fit)
                 } else if movie.tmdbPosterURL != nil {
-                    TMDBPosterImage(movie: movie, contentMode: .fill)
+                    TMDBPosterImage(movie: movie, contentMode: .fit)
                 } else {
                     ZStack {
                         Rectangle()
@@ -53,9 +53,9 @@ private struct CustomMovieBody: View {
                     }
                 }
             }
-            .frame(height: imageHeight)
             .frame(maxWidth: .infinity)
-            .clipped()
+            .frame(height: imageHeight)
+            .frame(maxWidth: .infinity, maxHeight: imageHeight, alignment: .center)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(movie.title)

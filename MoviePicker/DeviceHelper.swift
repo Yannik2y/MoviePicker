@@ -13,6 +13,9 @@ struct AdaptiveLayoutMetrics {
     let verticalSizeClass: UserInterfaceSizeClass?
     let size: CGSize
     
+    /// TMDB / theatrical poster aspect (width:height)
+    static let posterAspect: CGFloat = 2.0 / 3.0
+    
     var isRegularWidth: Bool {
         horizontalSizeClass == .regular
     }
@@ -26,37 +29,37 @@ struct AdaptiveLayoutMetrics {
         isRegularWidth ? min(size.width, 720) : size.width
     }
     
-    /// Portrait poster card width
-    var posterWidth: CGFloat {
-        if isRegularWidth {
-            return min(380, contentMaxWidth * 0.55)
-        }
-        return min(340, size.width * 0.78)
-    }
-    
     /// Meta band under the poster image
     var posterMetaHeight: CGFloat {
         isCompactHeight ? 72 : 92
     }
     
-    /// Ideal 2:3 poster image height from width
-    private var idealPosterImageHeight: CGFloat {
-        posterWidth * 1.5
+    /// Vertical budget for the whole card (image + meta)
+    private var maxPosterCardHeight: CGFloat {
+        isCompactHeight ? size.height * 0.55 : size.height * 0.62
     }
     
-    /// Total card height (image + meta), clamped for short screens
-    var posterHeight: CGFloat {
-        let ideal = idealPosterImageHeight + posterMetaHeight
-        let maxH = isCompactHeight ? size.height * 0.55 : size.height * 0.62
-        return min(ideal, maxH)
+    /// Portrait poster card width — shrinks with height budget so 2:3 stays intact (no crop)
+    var posterWidth: CGFloat {
+        let preferred: CGFloat = isRegularWidth
+            ? min(380, contentMaxWidth * 0.55)
+            : min(340, size.width * 0.78)
+        let maxImageHeight = max(96, maxPosterCardHeight - posterMetaHeight)
+        let widthFromHeight = maxImageHeight * Self.posterAspect
+        return min(preferred, max(140, widthFromHeight))
     }
     
-    /// Image area height after clamping total card height
+    /// True 2:3 image height for the chosen width
     var posterImageHeight: CGFloat {
-        max(96, posterHeight - posterMetaHeight)
+        posterWidth / Self.posterAspect
     }
     
-    /// Clearance under the floating menu button
+    /// Total card height (image + meta)
+    var posterHeight: CGFloat {
+        posterImageHeight + posterMetaHeight
+    }
+    
+    /// Clearance under chrome / toolbar
     var pickerTopPadding: CGFloat {
         if isCompactHeight { return 28 }
         return isRegularWidth ? 72 : 100

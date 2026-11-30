@@ -10,7 +10,8 @@ import SwiftUI
 /// Cached TMDB poster with live URL resolve and branded local fallback
 struct TMDBPosterImage: View {
     let movie: Movie
-    var contentMode: ContentMode = .fill
+    /// Prefer `.fit` so theatrical 2:3 posters are never cropped after the reveal.
+    var contentMode: ContentMode = .fit
     
     @Environment(\.appDependencies) private var dependencies
     @State private var loadedImage: UIImage?
