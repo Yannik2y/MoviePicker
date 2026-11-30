@@ -31,22 +31,22 @@ struct AdaptiveLayoutMetrics {
     
     /// Meta band under the poster image
     var posterMetaHeight: CGFloat {
-        isCompactHeight ? 72 : 92
+        isCompactHeight ? 64 : 80
     }
     
-    /// Vertical budget for the whole card (image + meta)
-    private var maxPosterCardHeight: CGFloat {
-        isCompactHeight ? size.height * 0.55 : size.height * 0.62
+    /// Preferred max width before height fitting
+    private var preferredPosterWidth: CGFloat {
+        if isRegularWidth {
+            return min(380, contentMaxWidth * 0.55)
+        }
+        return min(320, size.width * 0.86)
     }
     
-    /// Portrait poster card width — shrinks with height budget so 2:3 stays intact (no crop)
+    /// Portrait poster card width — always fits a full 2:3 image + meta inside `size`
     var posterWidth: CGFloat {
-        let preferred: CGFloat = isRegularWidth
-            ? min(380, contentMaxWidth * 0.55)
-            : min(340, size.width * 0.78)
-        let maxImageHeight = max(96, maxPosterCardHeight - posterMetaHeight)
+        let maxImageHeight = max(96, size.height - posterMetaHeight)
         let widthFromHeight = maxImageHeight * Self.posterAspect
-        return min(preferred, max(140, widthFromHeight))
+        return min(preferredPosterWidth, max(140, widthFromHeight))
     }
     
     /// True 2:3 image height for the chosen width
@@ -59,14 +59,14 @@ struct AdaptiveLayoutMetrics {
         posterImageHeight + posterMetaHeight
     }
     
-    /// Clearance under chrome / toolbar
+    /// Compact top inset under segmented control / nav (Tab shell — not the old hamburger clearance)
     var pickerTopPadding: CGFloat {
-        if isCompactHeight { return 28 }
-        return isRegularWidth ? 72 : 100
+        if isCompactHeight { return 8 }
+        return isRegularWidth ? 12 : 8
     }
     
     var chromeSpacing: CGFloat {
-        isRegularWidth ? 20 : 12
+        isRegularWidth ? 16 : 10
     }
     
     var buttonHorizontalPadding: CGFloat {
@@ -79,6 +79,18 @@ struct AdaptiveLayoutMetrics {
     
     var secretHitSize: CGFloat {
         isRegularWidth ? 72 : 56
+    }
+    
+    /// Metrics whose `size` is the poster slot after chrome — use for card sizing.
+    func fittingPosterSlot(_ slot: CGSize) -> AdaptiveLayoutMetrics {
+        AdaptiveLayoutMetrics(
+            horizontalSizeClass: horizontalSizeClass,
+            verticalSizeClass: verticalSizeClass,
+            size: CGSize(
+                width: max(0, slot.width),
+                height: max(0, slot.height)
+            )
+        )
     }
 }
 

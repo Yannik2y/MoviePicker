@@ -49,7 +49,8 @@ struct ActorPicker: View {
             }
             .accessibilityLabel("\(L10n.Filter.label) \(selectedActor)")
         }
-        .padding()
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
         .hoverEffect(.highlight)
     }
 }
